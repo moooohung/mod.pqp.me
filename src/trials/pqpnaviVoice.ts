@@ -10,12 +10,15 @@ const recordedClips = new Set(__VOICE_CLIPS__);
 /** IDs from this one up are sound effects and have no words. */
 const FIRST_EFFECT_ID = 61440;
 
+/** A voice's other takes of a phrase are numbered this far apart. */
+const TAKE_STEP = 10000;
+
 export function utteranceText(ids: number[], lang: Lang): string {
   const phrases = getStrings(lang).phrases;
   const line = ids
     .filter((id) => id < FIRST_EFFECT_ID)
     .map((id) => {
-      const text = phrases[id];
+      const text = phrases[id % TAKE_STEP];
       if (!text) console.warn(`[pqpnavi] no words for phrase ${id}`);
       return text ?? '';
     })

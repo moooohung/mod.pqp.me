@@ -7,9 +7,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const STS2_REPO = 'https://github.com/moooohung/sts2-pqp-ai-guide.git';
-const STS2_COMMIT = '6ffe8ac5599f0a5d9381f3bc53586792412a32b9';
+import { ensureSource } from './sources.mjs';
 
 const BINDGEN_VERSION = '0.2.132';
 const BINARYEN = 'version_134.a';
@@ -30,7 +28,7 @@ const packages = {
     optimize: true,
   },
   pqpnavi: {
-    cwd: 'pqpnavi/source',
+    cwd: 'pqpnavi',
     cargo: ['-p', 'pqpnavi_wasm'],
     crate: 'pqpnavi_wasm',
     optimize: false,
@@ -64,30 +62,11 @@ async function wasmOpt() {
   return exe;
 }
 
-function ensureSts2Source() {
-  const src = path.join(root, 'sts2', 'source');
-  if (existsSync(path.join(src, 'Cargo.toml'))) return src;
-  const tmp = path.join(target, 'sts2-upstream');
-  if (!existsSync(path.join(tmp, '.git'))) {
-    mkdirSync(tmp, { recursive: true });
-    execFileSync('git', ['init'], { cwd: tmp, stdio: 'inherit' });
-    execFileSync('git', ['remote', 'add', 'origin', STS2_REPO], { cwd: tmp, stdio: 'inherit' });
-    execFileSync('git', ['fetch', '--depth', '1', 'origin', STS2_COMMIT], { cwd: tmp, stdio: 'inherit' });
-    execFileSync('git', ['checkout', '--detach', STS2_COMMIT], { cwd: tmp, stdio: 'inherit' });
-  }
-  const patch = path.join(root, 'sts2', 'engine.patch');
-  execFileSync('git', ['apply', '--check', patch], { cwd: tmp, stdio: 'inherit' });
-  execFileSync('git', ['apply', patch], { cwd: tmp, stdio: 'inherit' });
-  mkdirSync(path.dirname(src), { recursive: true });
-  execFileSync('node', ['-e', 'require("node:fs").cpSync(process.argv[1], process.argv[2], { recursive: true })', path.join(tmp, 'engine'), src], { stdio: 'inherit' });
-  return src;
-}
-
 const names = args.length > 1 ? args.slice(1) : Object.keys(packages);
 for (const name of names) {
   const p = packages[name];
   if (!p) throw new Error(`unknown package ${name}`);
-  if (name === 'sts2') ensureSts2Source();
+  ensureSource(name);
   execFileSync('cargo', ['build', '--release', '--locked', '--target', 'wasm32-unknown-unknown', '-j', '8', ...p.cargo],
     { cwd: path.join(root, p.cwd), env, stdio: 'inherit' });
   const dir = path.join(out, name);

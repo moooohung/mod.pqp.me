@@ -4,7 +4,8 @@ target
 *.local
 src/generated
 public/assets/fonts/*.woff2
-wasm/sts2/source
+wasm/*/source
+wasm/*/source.part
 .wrangler
 .dev.vars*
 *.log

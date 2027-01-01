@@ -31,7 +31,7 @@ wrangler.jsonc serves dist/ as Cloudflare Workers static assets on the custom do
 The corresponding source of both served WASM files is in wasm/:
 
 - wasm/sts2/engine.patch: the browser decision API, lock/toolchain pins and replay fix applied on top of `moooohung/sts2-pqp-ai-guide` at commit `6ffe8ac5599f0a5d9381f3bc53586792412a32b9` (`engine/`). `node wasm/build.mjs` fetches that commit into `wasm/sts2/source` (gitignored) and applies the patch.
-- wasm/pqpnavi/source: navpack, pqpnavi-core and the pqpnavi_wasm binding (AGPL-3.0-or-later).
+- wasm/pqpnavi: the `pqpnavi_wasm` binding crate and `pqpnavi.patch` applied on top of `moooohung/pqpnavi` tag `v0.2.0` (commit `0238674bfbc1f36d59434fc0c78387b7bdfb1e70`). `node wasm/build.mjs` fetches that commit into `wasm/pqpnavi/source` (gitignored) and applies the patch (AGPL-3.0-or-later).
 
 Building needs rustup (each folder pins its toolchain), Node, and wasm-bindgen CLI 0.2.132 on PATH or named by WASM_BINDGEN:
 
@@ -59,7 +59,7 @@ Every visible sentence is in src/i18n/ko.ts and src/i18n/en.ts. The page bodies 
 | public/wasm/sts2/sts2_aiplay_bg.wasm | 10,877,020 | 1,993,925 | `moooohung/sts2-pqp-ai-guide` commit `6ffe8ac5599f0a5d9381f3bc53586792412a32b9` (`engine/`) + `wasm/sts2/engine.patch`, after wasm-opt -O3. Its obs_manifest.content matches the policy below. |
 | public/data/sts2-policy.safetensors | 5,315,740 | 4,808,441 | https://sts.pqp.me/api/aiplay/policy/weights/22bef00f5d0b96a522261916cc5c17dd95b372f923fa4901bdc0eb468c1ab822.safetensors (file SHA-256 22bef00f...1ab822; checkpoint native-cutover-36f7efa334ef5486d2649ef4072f7a17b90e136e.42100). |
 | public/data/sts2-names.json | 113,576 | 32,376 | scripts/extract-names.mjs. |
-| public/wasm/pqpnavi/pqpnavi_wasm_bg.wasm | 375,403 | 105,270 | wasm/pqpnavi/source: navpack and pqpnavi-core::guide with the pqpnavi_wasm binding. This copy adds a routeManeuvers export that the site uses to place the turns. The native audio module (voice.rs) is left out of the wasm32 build. |
+| public/wasm/pqpnavi/pqpnavi_wasm_bg.wasm | 502,574 | 160,801 | `moooohung/pqpnavi` tag `v0.2.0` (`0238674bfbc1f36d59434fc0c78387b7bdfb1e70`) + `wasm/pqpnavi/pqpnavi.patch` + `wasm/pqpnavi` binding (SHA-256 `4b57adc7cca8ceaf03ced945a032c4d970ee689bb6fdf90f818dca16733bcc76`). Adds `routeManeuvers` to place turns; leaves the native audio module (`voice.rs`) out of the wasm32 build via `--no-default-features`. |
 
 The STS2 files load only on cards.html and the PqpNavi WASM only on navi.html.
 
@@ -75,14 +75,14 @@ The trial plays public/voices/pqpnavi-ko/`<phrase_id>`.mp3: 36 phrases (their wo
 
 ## Content Security Policy (CSP)
 
-The policy is in public/_headers. If you switch STS2 policy loading to a remote endpoint (such as sts.pqp.me), add that origin to connect-src and ensure CORS allows GET.
+The policy is in public/_headers. It allows Cloudflare's analytics beacon (`https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`), injected by the zone settings. No other outside requests are made. If you switch STS2 policy loading to a remote endpoint (such as sts.pqp.me), add that origin to connect-src and ensure CORS allows GET.
 
 ## Licences and Source Links
 
 | Mod | Version | Licence | Source |
 | --- | --- | --- | --- |
 | sts2-pqp-ai-guide | v0.4.0 | AGPL-3.0-or-later | https://github.com/moooohung/sts2-pqp-ai-guide (Steam Workshop 3829382996) |
-| pqpnavi | v0.1.0 | AGPL-3.0-or-later | https://github.com/moooohung/pqpnavi (Demo: https://www.youtube.com/watch?v=3SXaSopyBGw) |
+| pqpnavi | v0.2.0 | AGPL-3.0-or-later | https://github.com/moooohung/pqpnavi (Demo: https://www.youtube.com/watch?v=3SXaSopyBGw) |
 | pqp-ZagreusArms | not released | GPL-3.0 | https://github.com/moooohung/pqp-ZagreusArms |
 
 AGPL-3.0-or-later mods (sts2-pqp-ai-guide, pqpnavi) include prominent links to their source repositories.
