@@ -5,6 +5,7 @@ target
 src/generated
 public/assets/fonts/*.woff2
 wasm/sts2/source
+wasm/pqpnavi/source
 .wrangler
 .dev.vars*
 *.log

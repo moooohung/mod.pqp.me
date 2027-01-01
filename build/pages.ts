@@ -40,13 +40,11 @@ const fill = (html: string): string =>
     );
 
 const SITE = 'https://mod.pqp.me';
-// Descriptions are the mods' own names and games: the design has no sentence for them.
-const named = (m: (typeof MODS)[ModId]): string => `${m.name} · ${m.game.replace(/<[^>]*>/g, '')}`;
 
 /** What search engines and link previews read; they run no script, so it is Korean like the markup. */
 const head = (page: string, title: string): string => {
   const path = page === 'home' ? '/' : `/${page}`;
-  const description = escape(page === 'home' ? Object.values(MODS).map((m) => m.name).join(' · ') : named(MODS[page as ModId]));
+  const description = escape(ui[`desc_${page}`]);
   return [
     `<meta name="description" content="${description}">`,
     `<link rel="canonical" href="${SITE}${path}">`,

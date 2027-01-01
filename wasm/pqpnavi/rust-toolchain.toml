@@ -1,4 +1,3 @@
 [toolchain]
-channel = "1.101.0"
-profile = "minimal"
+channel = "stable"
 targets = ["wasm32-unknown-unknown"]

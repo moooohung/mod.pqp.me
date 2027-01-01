@@ -1,5 +1,7 @@
-use navpack::{Archive, Event, phrase};
-use pqpnavi_core::guide::{Crossing, Guide, Landmark, Limits, Phrasebook, RoadPoint, Route, RouteState, Snapshot};
+use navpack::{Archive, Event};
+use pqpnavi_core::guide::{
+    Crossing, Guide, Landmark, Limits, Phrasebook, RoadPoint, Route, RouteState, Snapshot, SpeedLimit, Toll, Weather,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
@@ -10,6 +12,8 @@ struct RoadPointDto {
     junction: bool,
     #[serde(default)]
     fast: bool,
+    #[serde(default)]
+    urban: bool,
     #[serde(default)]
     tunnel: bool,
     #[serde(default)]
@@ -32,6 +36,14 @@ struct LandmarkDto {
 }
 
 #[derive(Deserialize)]
+struct TollDto {
+    seg: usize,
+    at: [f32; 3],
+    #[serde(default)]
+    fare_won: Option<u32>,
+}
+
+#[derive(Deserialize)]
 struct RouteDto {
     dest: [f32; 3],
     points: Vec<[f32; 3]>,
@@ -42,7 +54,7 @@ struct RouteDto {
     #[serde(default)]
     signals: Vec<LandmarkDto>,
     #[serde(default)]
-    tolls: Vec<LandmarkDto>,
+    tolls: Vec<TollDto>,
 }
 
 #[derive(Deserialize)]
@@ -64,6 +76,8 @@ struct SnapshotDto {
     #[serde(default)]
     foggy: bool,
     #[serde(default)]
+    rainy: bool,
+    #[serde(default)]
     highway: bool,
 }
 
@@ -78,14 +92,20 @@ impl From<RouteDto> for Route {
                 .map(|p| RoadPoint {
                     junction: p.junction,
                     fast: p.fast,
+                    urban: p.urban,
                     tunnel: p.tunnel,
                     lanes: p.lanes,
-                    highway: p.highway,
+                    limit: p.highway.map(SpeedLimit::setting),
                 })
                 .collect(),
             crossings: r.crossings.into_iter().map(|c| Crossing { seg: c.seg, t: c.t, z: c.z }).collect(),
             signals: r.signals.into_iter().map(|l| Landmark { seg: l.seg, at: l.at }).collect(),
-            tolls: r.tolls.into_iter().map(|l| Landmark { seg: l.seg, at: l.at }).collect(),
+            tolls: r
+                .tolls
+                .into_iter()
+                .map(|t| Toll { site: Landmark { seg: t.seg, at: t.at }, fare_won: t.fare_won })
+                .collect(),
+            ..Route::default()
         }
     }
 }
@@ -114,12 +134,23 @@ struct DlcSummaryDto {
     ids: Vec<u16>,
 }
 
+/// The 36 phrases and 3 chimes shipped in public/voices/pqpnavi-ko.
+const BUILTIN_CLIPS: &[u16] = &[
+    100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+    201, 202,
+    300, 301, 302, 303, 304, 305, 306, 310, 312, 313, 314, 338, 340,
+    400,
+    900, 901, 902, 907,
+    1001, 1003, 1090,
+    2101, 2102,
+];
+
 fn default_phrasebook() -> Phrasebook {
     let mut book = Phrasebook::new();
-    for &id in phrase::COMPOSED {
+    for &id in BUILTIN_CLIPS {
         book.insert(id, 900);
     }
-    book.insert(navpack::effect::ARRIVE, 600);
+    book.insert(navpack::effect::ALARM, 350);
     book.insert(navpack::effect::START, 500);
     book.insert(navpack::effect::LAST_STAGE, 450);
     book
@@ -159,11 +190,7 @@ impl PqpNaviGuide {
 
     #[wasm_bindgen(js_name = reset)]
     pub fn reset(&mut self) {
-        let book = self
-            .custom_archive
-            .as_ref()
-            .map(Archive::phrasebook)
-            .unwrap_or_else(default_phrasebook);
+        let book = self.custom_archive.as_ref().map(Archive::phrasebook).unwrap_or_else(default_phrasebook);
         self.guide = Guide::new(book, Limits::from_kmh(self.city_kmh, self.highway_kmh));
     }
 
@@ -174,11 +201,7 @@ impl PqpNaviGuide {
         let mut ids: Vec<u16> = raw_book.keys().copied().collect();
         ids.sort_unstable();
         let book_json: HashMap<String, u32> = raw_book.iter().map(|(k, v)| (k.to_string(), *v)).collect();
-        let summary = DlcSummaryDto {
-            phrase_count: raw_book.len(),
-            book: book_json,
-            ids,
-        };
+        let summary = DlcSummaryDto { phrase_count: raw_book.len(), book: book_json, ids };
         self.guide = Guide::new(raw_book, Limits::from_kmh(self.city_kmh, self.highway_kmh));
         self.custom_archive = Some(archive);
         serde_json::to_string(&summary).map_err(|e| e.to_string())
@@ -205,6 +228,13 @@ impl PqpNaviGuide {
             RouteStateDto::Calculating { dest } => RouteState::Calculating { dest },
             RouteStateDto::Ready(r) => RouteState::Ready(r.into()),
         };
+        let weather = if dto.foggy {
+            Weather::Fog
+        } else if dto.rainy {
+            Weather::Rain
+        } else {
+            Weather::Clear
+        };
         let snap = Snapshot {
             time_ms: dto.time_ms,
             driving: dto.driving,
@@ -212,14 +242,11 @@ impl PqpNaviGuide {
             heading_deg: dto.heading_deg,
             speed: dto.speed,
             route,
-            foggy: dto.foggy,
-            highway: dto.highway,
+            weather,
+            limit: SpeedLimit::setting(dto.highway),
         };
         let out = self.guide.step(&snap);
-        let dto_out = StepDto {
-            say: out.say.map(map_say),
-            dropped: out.dropped.into_iter().map(map_say).collect(),
-        };
+        let dto_out = StepDto { say: out.say.map(map_say), dropped: out.dropped.into_iter().map(map_say).collect() };
         serde_json::to_string(&dto_out).map_err(|e| e.to_string())
     }
 }
@@ -235,7 +262,8 @@ struct ManeuverDto {
 #[wasm_bindgen(js_name = routeManeuvers)]
 pub fn route_maneuvers(route_json: &str) -> Result<String, String> {
     let dto: RouteDto = serde_json::from_str(route_json).map_err(|e| e.to_string())?;
-    let list: Vec<ManeuverDto> = pqpnavi_core::guide::maneuvers(&dto.into())
+    let route: Route = dto.into();
+    let list: Vec<ManeuverDto> = pqpnavi_core::guide::maneuvers(&route, |_| true)
         .into_iter()
         .map(|m| ManeuverDto { index: m.index, event: m.event.name(), node: m.node })
         .collect();

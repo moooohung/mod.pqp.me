@@ -12,7 +12,7 @@ const version = (pkg) => JSON.parse(read(`node_modules/${pkg}/package.json`)).ve
 
 const builds = [
   ['wasm/sts2/source', 'crates/aiplay/Cargo.toml', '--no-default-features', '--features', 'native'],
-  ['wasm/pqpnavi/source', 'crates/pqpnavi-wasm/Cargo.toml'],
+  ['wasm/pqpnavi', 'Cargo.toml'],
 ];
 // One entry per distinct licence text, with every crate that carries it.
 const licences = new Map();

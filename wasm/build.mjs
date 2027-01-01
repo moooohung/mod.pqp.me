@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const STS2_REPO = 'https://github.com/moooohung/sts2-pqp-ai-guide.git';
 const STS2_COMMIT = '6ffe8ac5599f0a5d9381f3bc53586792412a32b9';
+const PQPNAVI_REPO = 'https://github.com/moooohung/pqpnavi.git';
+const PQPNAVI_COMMIT = '0238674bfbc1f36d59434fc0c78387b7bdfb1e70';
 
 const BINDGEN_VERSION = '0.2.132';
 const BINARYEN = 'version_134.a';
@@ -30,7 +32,7 @@ const packages = {
     optimize: true,
   },
   pqpnavi: {
-    cwd: 'pqpnavi/source',
+    cwd: 'pqpnavi',
     cargo: ['-p', 'pqpnavi_wasm'],
     crate: 'pqpnavi_wasm',
     optimize: false,
@@ -83,11 +85,31 @@ function ensureSts2Source() {
   return src;
 }
 
+function ensurePqpnaviSource() {
+  const src = path.join(root, 'pqpnavi', 'source');
+  if (existsSync(path.join(src, 'crates', 'pqpnavi-core', 'Cargo.toml'))) return src;
+  const tmp = path.join(target, 'pqpnavi-upstream');
+  if (!existsSync(path.join(tmp, '.git'))) {
+    mkdirSync(tmp, { recursive: true });
+    execFileSync('git', ['init'], { cwd: tmp, stdio: 'inherit' });
+    execFileSync('git', ['remote', 'add', 'origin', PQPNAVI_REPO], { cwd: tmp, stdio: 'inherit' });
+    execFileSync('git', ['fetch', '--depth', '1', 'origin', PQPNAVI_COMMIT], { cwd: tmp, stdio: 'inherit' });
+    execFileSync('git', ['checkout', '--detach', PQPNAVI_COMMIT], { cwd: tmp, stdio: 'inherit' });
+  }
+  const patch = path.join(root, 'pqpnavi', 'pqpnavi.patch');
+  execFileSync('git', ['apply', '--check', patch], { cwd: tmp, stdio: 'inherit' });
+  execFileSync('git', ['apply', patch], { cwd: tmp, stdio: 'inherit' });
+  mkdirSync(path.join(src, 'crates'), { recursive: true });
+  execFileSync('node', ['-e', 'const fs=require("node:fs"),p=require("node:path");const[t,s]=process.argv.slice(1);fs.cpSync(p.join(t,"LICENSE"),p.join(s,"LICENSE"));for(const c of["navpack","pqpnavi-core"])fs.cpSync(p.join(t,"crates",c),p.join(s,"crates",c),{recursive:true});', tmp, src], { stdio: 'inherit' });
+  return src;
+}
+
 const names = args.length > 1 ? args.slice(1) : Object.keys(packages);
 for (const name of names) {
   const p = packages[name];
   if (!p) throw new Error(`unknown package ${name}`);
   if (name === 'sts2') ensureSts2Source();
+  if (name === 'pqpnavi') ensurePqpnaviSource();
   execFileSync('cargo', ['build', '--release', '--locked', '--target', 'wasm32-unknown-unknown', '-j', '8', ...p.cargo],
     { cwd: path.join(root, p.cwd), env, stdio: 'inherit' });
   const dir = path.join(out, name);

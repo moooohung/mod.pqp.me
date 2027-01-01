@@ -1,0 +1,28 @@
+diff --git a/crates/pqpnavi-core/Cargo.toml b/crates/pqpnavi-core/Cargo.toml
+index 0000000..0000000 100644
+--- a/crates/pqpnavi-core/Cargo.toml
++++ b/crates/pqpnavi-core/Cargo.toml
+@@ -4,7 +4,11 @@ edition.workspace = true
+ version.workspace = true
+ license.workspace = true
+ 
++[features]
++default = ["voice"]
++voice = ["dep:ebur128", "dep:rodio"]
++
+ [dependencies]
+-ebur128 = "0.1.11"
++ebur128 = { version = "0.1.11", optional = true }
+ navpack = { path = "../navpack" }
+-rodio = { version = "0.23.0", default-features = false, features = ["playback", "mp3"] }
++rodio = { version = "0.23.0", default-features = false, features = ["playback", "mp3"], optional = true }
+diff --git a/crates/pqpnavi-core/src/lib.rs b/crates/pqpnavi-core/src/lib.rs
+index 0000000..0000000 100644
+--- a/crates/pqpnavi-core/src/lib.rs
++++ b/crates/pqpnavi-core/src/lib.rs
+@@ -5,4 +5,5 @@ pub mod cars;
+ pub mod guide;
+ pub mod log;
+ pub mod settings;
++#[cfg(feature = "voice")]
+ pub mod voice;

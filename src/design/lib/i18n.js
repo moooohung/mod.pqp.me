@@ -17,6 +17,8 @@ export function setLang(v) {
   at = v === 'en' ? 1 : 0; keep.set(lang());
   document.documentElement.lang = lang();
   document.title = t(`title_${document.body.dataset.page}`);
+  const desc = t(`desc_${document.body.dataset.page}`);
+  for (const sel of ['meta[name="description"]', 'meta[property="og:description"]']) document.querySelector(sel)?.setAttribute('content', desc);
   const b = document.querySelector('.lang'); b.textContent = at ? 'KO' : 'EN';
   apply(); later.forEach((f) => f());
 }

@@ -45,10 +45,10 @@ export const MODS: Record<ModId, Mod> = {
     name: 'PqpNavi',
     game: 'GTA IV · <span data-t="gta6">GTA 6 (실험)</span>',
     url: '/navi',
-    version: '0.1.0',
+    version: '0.2.0',
     licence: { name: 'AGPL-3.0', url: `${GH}pqpnavi/blob/main/LICENSE` },
     mark: 'M30 4H6v26h24',
-    links: [{ label: 'GitHub', url: `${GH}pqpnavi` }],
+    links: [{ label: 'GitHub', url: `${GH}pqpnavi/tree/0238674bfbc1f36d59434fc0c78387b7bdfb1e70` }],
     wasm: `${WASM}pqpnavi`,
   },
 };
