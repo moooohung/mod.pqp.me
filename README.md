@@ -59,7 +59,7 @@ Every visible sentence is in src/i18n/ko.ts and src/i18n/en.ts. The page bodies 
 | public/wasm/sts2/sts2_aiplay_bg.wasm | 10,877,020 | 1,993,925 | `moooohung/sts2-pqp-ai-guide` commit `6ffe8ac5599f0a5d9381f3bc53586792412a32b9` (`engine/`) + `wasm/sts2/engine.patch`, after wasm-opt -O3. Its obs_manifest.content matches the policy below. |
 | public/data/sts2-policy.safetensors | 5,315,740 | 4,808,441 | https://sts.pqp.me/api/aiplay/policy/weights/22bef00f5d0b96a522261916cc5c17dd95b372f923fa4901bdc0eb468c1ab822.safetensors (file SHA-256 22bef00f...1ab822; checkpoint native-cutover-36f7efa334ef5486d2649ef4072f7a17b90e136e.42100). |
 | public/data/sts2-names.json | 113,576 | 32,376 | scripts/extract-names.mjs. |
-| public/wasm/pqpnavi/pqpnavi_wasm_bg.wasm | 503,330 | 126,954 | `moooohung/pqpnavi` tag `v0.2.0` (`0238674bfbc1f36d59434fc0c78387b7bdfb1e70`) + `wasm/pqpnavi/pqpnavi.patch` + `wasm/pqpnavi` binding (SHA-256 `fca2a6104a8cab99e76d81301b5c6d2da90f138af3fc08eed2bd89e7e43b6290`). Adds `routeManeuvers` to place turns; leaves the native audio module (`voice.rs`) out of the wasm32 build via `--no-default-features`. |
+| public/wasm/pqpnavi/pqpnavi_wasm_bg.wasm | 502,574 | 160,801 | `moooohung/pqpnavi` tag `v0.2.0` (`0238674bfbc1f36d59434fc0c78387b7bdfb1e70`) + `wasm/pqpnavi/pqpnavi.patch` + `wasm/pqpnavi` binding (SHA-256 `4b57adc7cca8ceaf03ced945a032c4d970ee689bb6fdf90f818dca16733bcc76`). Adds `routeManeuvers` to place turns; leaves the native audio module (`voice.rs`) out of the wasm32 build via `--no-default-features`. |
 
 The STS2 files load only on cards.html and the PqpNavi WASM only on navi.html.
 
