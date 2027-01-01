@@ -4,12 +4,14 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import fontverter from 'fontverter';
 import subsetFont from 'subset-font';
+import { ensureSource } from '../wasm/sources.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (file) => readFileSync(root + file, 'utf8');
 const json = (file) => JSON.parse(read(file));
 
 // ---- card numbers ----
+ensureSource('sts2');
 const cards = json('wasm/sts2/source/crates/sim/data/cards.json').cards;
 const numbers = {};
 for (const [id, { base, up }] of Object.entries(cards)) {

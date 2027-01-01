@@ -134,26 +134,11 @@ struct DlcSummaryDto {
     ids: Vec<u16>,
 }
 
-/// The 36 phrases and 3 chimes shipped in public/voices/pqpnavi-ko.
-const BUILTIN_CLIPS: &[u16] = &[
-    100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
-    201, 202,
-    300, 301, 302, 303, 304, 305, 306, 310, 312, 313, 314, 338, 340,
-    400,
-    900, 901, 902, 907,
-    1001, 1003, 1090,
-    2101, 2102,
-];
+/// The clips in public/voices/pqpnavi-ko and their lengths in milliseconds, from build.rs.
+const BUILTIN_CLIPS: &[(u16, u32)] = include!(concat!(env!("OUT_DIR"), "/clips.rs"));
 
 fn default_phrasebook() -> Phrasebook {
-    let mut book = Phrasebook::new();
-    for &id in BUILTIN_CLIPS {
-        book.insert(id, 900);
-    }
-    book.insert(navpack::effect::ALARM, 350);
-    book.insert(navpack::effect::START, 500);
-    book.insert(navpack::effect::LAST_STAGE, 450);
-    book
+    BUILTIN_CLIPS.iter().copied().collect()
 }
 
 fn map_say(s: pqpnavi_core::guide::Say) -> SayDto {
