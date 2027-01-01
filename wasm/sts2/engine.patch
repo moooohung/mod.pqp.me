@@ -1,0 +1,571 @@
+diff --git a/engine/Cargo.toml b/engine/Cargo.toml
+index f3cbe83..105b490 100644
+--- a/engine/Cargo.toml
++++ b/engine/Cargo.toml
+@@ -7,7 +7,6 @@ members = [
+     "crates/vecenv",
+     "crates/policy",
+     "crates/aiplay",
+-    "crates/advisor_bridge",
+ ]
+ resolver = "3"
+
+diff --git a/engine/Cargo.lock b/engine/Cargo.lock
+index a673357..695bdf0 100644
+--- a/engine/Cargo.lock
++++ b/engine/Cargo.lock
+@@ -3493,12 +3493,13 @@ dependencies = [
+ 
+ [[package]]
+ name = "js-sys"
+-version = "0.3.107"
++version = "0.3.109"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
++checksum = "a1480b4ad6df5021934febb2496e2df2c0eaf8e9ae156d6abdf92aea7f95a111"
+ dependencies = [
+  "cfg-if",
+  "futures-util",
++ "tokio",
+  "wasm-bindgen",
+ ]
+ 
+@@ -4397,7 +4398,7 @@ dependencies = [
+  "combine",
+  "downcast-rs",
+  "dyn-clone",
+- "hashbrown 0.13.2",
++ "hashbrown 0.17.2",
+  "hi_sparse_bitset 0.10.1",
+  "indexmap",
+  "inventory",
+@@ -5462,14 +5463,6 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+ 
+-[[package]]
+-name = "sts2_advisor_bridge"
+-version = "0.1.0"
+-dependencies = [
+- "serde_json",
+- "sts2_aiplay",
+-]
+-
+ [[package]]
+ name = "sts2_aiplay"
+ version = "0.1.0"
+@@ -6461,9 +6454,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wasm-bindgen"
+-version = "0.2.130"
++version = "0.2.132"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
++checksum = "45cc1476b9a4c61ec1b19912bdf1ccd03c8a8e4484e12ee90bc00f2cff4c3cbb"
+ dependencies = [
+  "cfg-if",
+  "rustversion",
+@@ -6473,20 +6466,19 @@ dependencies = [
+ 
+ [[package]]
+ name = "wasm-bindgen-futures"
+-version = "0.4.80"
++version = "0.4.82"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"
++checksum = "ea6b7d02f901da6ac4d265b1bbac82ff476baa0d71c44dc2d11b932ba7b40729"
+ dependencies = [
+  "js-sys",
+- "tokio",
+  "wasm-bindgen",
+ ]
+ 
+ [[package]]
+ name = "wasm-bindgen-macro"
+-version = "0.2.130"
++version = "0.2.132"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
++checksum = "442b7d8178db108ec5dda5f8e685c98e3b424dd1117af8e63273b572d6e8234c"
+ dependencies = [
+  "quote",
+  "wasm-bindgen-macro-support",
+@@ -6494,9 +6486,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wasm-bindgen-macro-support"
+-version = "0.2.130"
++version = "0.2.132"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
++checksum = "5ba427587579bf98179c14059d8e1d2e5812770a37f20a65aeda29b9df624922"
+ dependencies = [
+  "bumpalo",
+  "proc-macro2",
+@@ -6507,9 +6499,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "wasm-bindgen-shared"
+-version = "0.2.130"
++version = "0.2.132"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
++checksum = "c9813275f14911f6a1794500ec1287dae4bfc2943f50e85aa6b1e9db1af7ed60"
+ dependencies = [
+  "unicode-ident",
+ ]
+@@ -6528,9 +6520,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "web-sys"
+-version = "0.3.107"
++version = "0.3.109"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
++checksum = "7d71417e47eca67f937e5f3998ffa2986ee334c34c799d05c0fbdfaa47f866ff"
+ dependencies = [
+  "js-sys",
+  "wasm-bindgen",
+
+diff --git a/engine/rust-toolchain.toml b/engine/rust-toolchain.toml
+index 97e217c..b281a95 100644
+--- a/engine/rust-toolchain.toml
++++ b/engine/rust-toolchain.toml
+@@ -1,4 +1,4 @@
+ [toolchain]
+-channel = "1.100.0"
++channel = "1.101.0"
+ profile = "minimal"
+-components = ["rustfmt"]
++targets = ["wasm32-unknown-unknown"]
+
+diff --git a/engine/crates/aiplay/Cargo.toml b/engine/crates/aiplay/Cargo.toml
+index 32396f8..84ec5b9 100644
+--- a/engine/crates/aiplay/Cargo.toml
++++ b/engine/crates/aiplay/Cargo.toml
+@@ -29,7 +29,7 @@ serde_json = { version = "=1.0.154", optional = true }
+ sha2 = { version = "=0.11.3", optional = true }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dependencies]
+-# Registry latest stable checked 2026-10-30; matching CLI version required.
+-wasm-bindgen = "=0.2.130"
++# The wasm-bindgen CLI must be the same version.
++wasm-bindgen = "=0.2.132"
+ # Burn's initialization entropy; gameplay/sampling remain independently seeded.
+ getrandom = { version = "=0.4.3", features = ["wasm_js"], optional = true }
+
+diff --git a/engine/crates/aiplay/src/native.rs b/engine/crates/aiplay/src/native.rs
+index e2d907d..665709f 100644
+--- a/engine/crates/aiplay/src/native.rs
++++ b/engine/crates/aiplay/src/native.rs
+@@ -295,15 +295,15 @@ fn character(name: &str) -> Result<Character, String> {
+ 
+ /// Replays the trusted policy, independently reconstructing every NativeObsV1 input,
+ /// legal candidate, sampled action, probability, reward and terminal transition.
+-pub(crate) fn verify_rows(weights: &[u8], seed: u64, names: &[String], ascension: u8,
++pub(crate) fn verify_rows(weights: &[u8], seed: u64, names: &[String], ascension: u8, dread: bool,
+     rows: &[crate::native_verify::Row]) -> Result<Vec<NativeDecision>, String> {
+     let (policy, meta) = load(weights)?;
+     let mut workspace = CpuWorkspace::default();
+     let characters=names.iter().map(|name|character(name)).collect::<Result<Vec<_>,_>>()?;
+     let game = Game::start_mode(seed, &characters, ascension,policy_is_joint(weights)?,
+-        observation_mode(&policy_fields(weights)?)?)?;
++        observation_mode(&policy_fields(weights)?)?,dread)?;
+     let current = Some(game.decision_input()?);
+-    let mut episode = Episode { game, rng: Rng(seed), seed, character: names[0].clone(), characters:names.to_vec(), ascension,
++    let mut episode = Episode { game, rng: Rng(seed), seed, character: names[0].clone(), characters:names.to_vec(), ascension, dread,
+         high: 0, rows: String::new(), decisions: 0, frames: false, acts: vec![], current, end: None, search: None,
+         search_failed: false };
+     let mut inputs = Vec::new();
+@@ -332,7 +332,7 @@ enum Status { Continue, Terminal { won: bool } }
+ 
+ /* ---------------------------------------------------------------- C2 v2 episode */
+ struct Episode {
+-    game: Game, rng: Rng, seed: u64, character: String, characters:Vec<String>, ascension: u8, high: u32,
++    game: Game, rng: Rng, seed: u64, character: String, characters:Vec<String>, ascension: u8, dread: bool, high: u32,
+     rows: String, decisions: usize, frames: bool, acts: Vec<u64>,
+     current: Option<(NativeDecision, String)>, end: Option<Result<Option<bool>, String>>,
+     /// Decision-time search (off unless the start options ask for it). Its games are
+@@ -361,7 +361,7 @@ fn log_line(text: &str) {
+ #[derive(Deserialize)]
+ #[serde(deny_unknown_fields)]
+ struct Options { #[serde(default)] character: String, #[serde(default)] party:Option<Vec<String>>, #[serde(default="default_ascension")] ascension: u8, #[serde(default)] party_size: Option<u8>, #[serde(default)] frames: bool,
+-    #[serde(default)] search: Option<search::SearchConfig> }
++    #[serde(default)] dread: bool, #[serde(default)] search: Option<search::SearchConfig> }
+ fn default_ascension()->u8{10}
+ 
+ /// One worker's policy and its current episode. The episode keeps the policy it started with.
+@@ -426,6 +426,7 @@ impl NativeAiPlay {
+             else{self.mix.as_ref().ok_or("checkpoint lacks training_mix; republish with the current exporter")?.party(seed)};
+         // Ascensions 0-9 are watch-only (finish returns no rows): the policy trains at ascension 10 only.
+         if o.ascension > 10 || !(1..=4).contains(&party.len()) || o.party_size.is_some_and(|size|size as usize!=party.len()) { return Err("party/ascension mismatch: AI-play supports ascension 0-10".into()); }
++        if o.dread && o.ascension!=10 {return Err("Dread requires ascension 10".into());}
+         let characters=party.iter().map(|name|character(name)).collect::<Result<Vec<_>,_>>()?;
+         let mut search=o.search;
+         if let Some(config)=&search {config.validate()?;}
+@@ -438,10 +439,10 @@ impl NativeAiPlay {
+             search=None;
+         }
+         if search.is_some() && self.joint {return Err("decision search supports per-seat policies only".into());}
+-        let mut game = Game::start_mode(seed, &characters, o.ascension,self.joint,self.relational)?;
++        let mut game = Game::start_mode(seed, &characters, o.ascension,self.joint,self.relational,o.dread)?;
+         if o.frames && self.joint {game.enable_replay_recording();}
+         let current = Some(game.decision_input()?);
+-        self.episode = Some(Episode { game, rng: Rng(seed), seed, character: party[0].clone(), characters:party.clone(), ascension: o.ascension,
++        self.episode = Some(Episode { game, rng: Rng(seed), seed, character: party[0].clone(), characters:party.clone(), ascension: o.ascension, dread:o.dread,
+             high: 0, rows: String::new(), decisions: 0, frames: o.frames, acts: vec![], current, end: None,
+             search: search.map(|config|Box::new((config,search::Workspace::new(self.relational)))), search_failed: false });
+         let mut header=json!({"type":"header","v":2,"source":"aiplay","seed":seed.to_string(),"character":party.join("+"),
+@@ -449,6 +450,7 @@ impl NativeAiPlay {
+             "checkpoint_id":self.meta.checkpoint_id,"checkpoint_step":self.meta.step,"sim_commit":SOURCE_COMMIT});
+         if let Some(config)=&search {header["search"]=json!(config);}
+         if search_unavailable {header["search_unavailable"]=json!("weights lack the training discount (gamma)");}
++        if o.dread {header["dread"]=json!(true);}
+         if o.frames {header["between_event_schema"]=json!(sts2_native_obs::replay::between::SCHEMA);}
+         if self.joint {header["v"]=json!(3);header["action_contract"]=json!(ACTION_CONTRACT);
+             header["queue_event_schema"]=json!("sts2-combat-queue-v1");}
+@@ -488,6 +490,7 @@ impl NativeAiPlay {
+                         "checkpoint_id":self.meta.checkpoint_id,"checkpoint_sha256":self.meta.checkpoint_sha256,
+                         "policy_schema":c.policy,"action_schema":c.action,"sim_commit":SOURCE_COMMIT,
+                         "decision":"trainable"}});
++                if e.dread {result["meta"]["dread"]=json!(true);}
+                 if result["meta"]["party_size"]==1{
+                     result["meta"].as_object_mut().unwrap().remove("characters");
+                 }
+@@ -503,6 +506,125 @@ impl NativeAiPlay {
+         }
+     }
+ 
++    /// Current decision state with AI probability for every legal slot.
++    #[cfg_attr(target_arch = "wasm32", wasm_bindgen(js_name = currentState))]
++    pub fn current_state(&mut self) -> Result<String, String> {
++        let e = self.episode.as_ref().ok_or("no episode")?;
++        if let Some(end) = &e.end {
++            let fault = match end { Err(f) => f.as_str(), _ => "" };
++            return Ok(json!({
++                "done": true,
++                "fault": fault,
++                "decisions": e.decisions,
++                "phase": e.game.phase(),
++                "floor": e.game.floor(),
++                "act": e.game.act(),
++                "actions": [],
++                "frame": Value::Null
++            }).to_string());
++        }
++        let (decision, hash) = e.current.as_ref().ok_or("missing observation")?;
++        let value = self.policy.forward(decision, &mut self.workspace);
++        if !value.is_finite() || self.workspace.logp.iter().any(|p| !p.is_finite()) {
++            return Err("nonfinite policy output".into());
++        }
++        let first_slot = decision.slots.first().copied().unwrap_or(0) as usize;
++        let frame = e.game.frame(first_slot, e.decisions)?;
++        let options = frame["opts"].as_array().ok_or("frame without options")?;
++        let entities = frame["entity_table"].as_array();
++        let mut actions = Vec::with_capacity(decision.slots.len());
++        for (i, &slot_i32) in decision.slots.iter().enumerate() {
++            let slot = slot_i32 as usize;
++            let logp = self.workspace.logp[i];
++            let prob = sts2_policy::deterministic_math::exp(f64::from(logp));
++            let mut action = options.iter().find(|o| o["slot"].as_u64() == Some(slot as u64))
++                .and_then(Value::as_object).cloned().ok_or("legal slot missing from frame")?;
++            let kind = action.remove("action").ok_or("option without kind")?;
++            for internal in ["slot", "actor", "label", "runtime_vars", "card_runtime_vars"] {
++                action.remove(internal);
++            }
++            action.insert("kind".into(), kind);
++            if let Some(target) = action.get_mut("target") {
++                let model = entities.and_then(|list| list.iter().find(|x| x["id"] == target["id"]))
++                    .map_or(Value::Null, |x| x["model"].clone());
++                target["model"] = model;
++            }
++            actions.push(json!({
++                "slot": slot,
++                "logp": logp,
++                "prob": prob,
++                "action": action
++            }));
++        }
++        Ok(json!({
++            "done": false,
++            "fault": "",
++            "decisions": e.decisions,
++            "phase": e.game.phase(),
++            "floor": e.game.floor(),
++            "act": e.game.act(),
++            "observation_sha256": hash,
++            "value": value,
++            "actions": actions,
++            "frame": frame
++        }).to_string())
++    }
++    /// Applies a human-selected legal candidate slot and advances one decision.
++    #[cfg_attr(target_arch = "wasm32", wasm_bindgen(js_name = chooseSlot))]
++    pub fn choose_slot(&mut self, slot: u32) -> Result<String, String> {
++        let e = self.episode.as_mut().ok_or("no episode")?;
++        if e.end.is_some() { return Err("episode already finished".into()); }
++        if e.decisions >= MAX_DECISIONS { return Err("decision cap".into()); }
++        let position = {
++            let (decision, _) = e.current.as_ref().ok_or("missing observation")?;
++            decision.slots.iter().position(|&s| s as u32 == slot).ok_or("slot is not legal")?
++        };
++        let (decision, observation) = e.current.take().ok_or("missing observation")?;
++        let (options, legal) = { let view = e.game.observation()?; (view.candidate_len, decision.slots.len()) };
++        let value = self.policy.forward(&decision, &mut self.workspace);
++        let logp = self.workspace.logp[position];
++        let slot_usize = slot as usize;
++        let identity = e.game.action_identity(slot_usize)?;
++        let actor = identity.actor;
++        let mut frame = Value::Null;
++        let mut maps = Map::new();
++        if e.frames {
++            let act = e.game.act();
++            if !e.acts.contains(&act) { e.acts.push(act); maps.insert(act.to_string(), e.game.map()); }
++            frame = e.game.frame(slot_usize, e.decisions)?;
++        }
++        let before = e.game.reward_state();
++        let status = e.game.step(slot_usize)?;
++        let terminal = match status { Status::Terminal { won } => Some(won), Status::Continue => None };
++        let transition = self.meta.reward.transition(&before, &e.game.reward_state(), terminal);
++        let reward = transition.team_reward;
++        let seat_rewards = &transition.seat_rewards[..transition.seats];
++        e.high = e.high.max(e.game.floor());
++        if !frame.is_null() {
++            frame["r"] = json!(reward);
++        }
++        let next = if terminal.is_some() { EMPTY_SHA256.to_string() } else {
++            let (next, hash) = e.game.decision_input()?;
++            e.current = Some((next, hash.clone()));
++            hash
++        };
++        let action = if e.game.is_joint() { json!({"candidate_slot":slot_usize,"identity":identity}) } else { json!({"candidate_slot":slot_usize}) };
++        let row = json!({"schema":contract(e.game.is_joint()).step,"t":e.decisions,"actor":actor,"action":action,
++            "options":options,"legal":legal,"behavior_logp":logp,"value":value,"reward":reward,"seat_rewards":seat_rewards,"done":terminal.is_some(),
++            "observation_sha256":observation,"next_observation_sha256":next});
++        e.rows.push_str(&row.to_string()); e.rows.push('\n');
++        e.decisions += 1;
++        if terminal.is_some() { e.end = Some(Ok(terminal)); }
++        Ok(json!({
++            "done": e.end.is_some(),
++            "fault": "",
++            "decisions": e.decisions,
++            "reward": reward,
++            "frame": frame,
++            "maps": maps
++        }).to_string())
++    }
++
+     /// Headless farm episode: start, play to the end, finish.
+     #[cfg_attr(target_arch = "wasm32", wasm_bindgen(js_name = playEpisode))]
+     pub fn play_episode(&mut self, seed: u64, options: &str) -> Result<String, String> {
+@@ -512,6 +634,36 @@ impl NativeAiPlay {
+     }
+ }
+ 
++/// The behavior law of one decision: the policy's distribution over the legal positions,
++/// renormalized under the reward-reopen guard over the positions it leaves.
++struct Behavior<'a> { logp: &'a [f32], blocked: Option<&'a [bool]>, shift: f32, mass: f64 }
++impl<'a> Behavior<'a> {
++    fn new(logp: &'a [f32], blocked: Option<&'a [bool]>) -> Self {
++        // The guard can block the position holding nearly all the mass, leaving kept
++        // probabilities below f64's range, so they are weighed relative to the largest kept one.
++        let mut law = Behavior { logp, blocked, shift: 0., mass: 1. };
++        if blocked.is_some() {
++            law.shift = law.kept().map(|p| logp[p]).fold(f32::NEG_INFINITY, f32::max);
++            law.mass = law.kept().map(|p| law.weight(p)).sum();
++        }
++        law
++    }
++    fn kept(&self) -> impl Iterator<Item = usize> + '_ { (0..self.logp.len()).filter(|&p| self.blocked.is_none_or(|b| !b[p])) }
++    fn weight(&self, p: usize) -> f64 { sts2_policy::deterministic_math::exp(f64::from(self.logp[p] - self.shift)) }
++    /// Inverse CDF of a uniform draw in [0, 1).
++    fn sample(&self, uniform: f64) -> Option<usize> {
++        let u = uniform * self.mass;
++        let mut cumulative = 0.;
++        let mut position = self.kept().last()?;
++        for p in self.kept() {
++            cumulative += self.weight(p);
++            if u < cumulative { position = p; break; }
++        }
++        Some(position)
++    }
++    fn logp(&self, position: usize) -> f32 { self.logp[position] - self.shift - sts2_policy::deterministic_math::log(self.mass) as f32 }
++}
++
+ impl NativeAiPlay {
+     /// One decision, sampled like trainer native_run (PCG uniform, inverse CDF over legal slots),
+     /// except that the reward-reopen guard's blocked slots are left out.
+@@ -525,18 +677,9 @@ impl NativeAiPlay {
+         // The native gate must sample the browser's exact CDF.
+         let sum: f64 = workspace.logp.iter().map(|p| sts2_policy::deterministic_math::exp(f64::from(*p))).sum();
+         if !value.is_finite() || (sum - 1.).abs() > 1e-5 { return Err("invalid native policy distribution/value".into()); }
+-        // Under the reward-reopen guard the behavior distribution is the policy's,
+-        // renormalized over the positions it leaves; that probability is the one recorded.
+         let blocked = e.game.reopen_guard(&decision.slots);
+-        let kept = |p: &usize| blocked.as_ref().is_none_or(|b| !b[*p]);
+-        let mass: f64 = if blocked.is_some() { (0..legal).filter(kept).map(|p| sts2_policy::deterministic_math::exp(f64::from(workspace.logp[p]))).sum() } else { 1. };
+-        let u = e.rng.uniform() * mass;
+-        let mut cumulative = 0.;
+-        let mut position = (0..legal).filter(kept).last().ok_or("no legal option")?;
+-        for p in (0..legal).filter(kept) {
+-            cumulative += sts2_policy::deterministic_math::exp(f64::from(workspace.logp[p]));
+-            if u < cumulative { position = p; break; }
+-        }
++        let behavior = Behavior::new(&workspace.logp[..legal], blocked.as_deref());
++        let mut position = behavior.sample(e.rng.uniform()).ok_or("no legal option")?;
+         if let Some(state) = &mut e.search && let Some(root) = e.game.search_root() {
+             let (config, ws) = &mut **state;
+             // Search only ever replaces the sampled action; a failed search leaves it.
+@@ -554,7 +697,7 @@ impl NativeAiPlay {
+         let slot = decision.slots[position] as usize;
+         let identity=e.game.action_identity(slot)?;
+         let actor=identity.actor;
+-        let logp = workspace.logp[position] - sts2_policy::deterministic_math::log(mass) as f32;
++        let logp = behavior.logp(position);
+         if e.frames {
+             let act = e.game.act();
+             if !e.acts.contains(&act) { e.acts.push(act); maps.insert(act.to_string(), e.game.map()); }
+@@ -644,6 +787,9 @@ fn observation_mode(m:&Value)->Result<bool,String> {
+ #[cfg(test)]
+ #[path="native_joint_tests.rs"]
+ mod joint_tests;
++#[cfg(all(test,not(target_arch="wasm32")))]
++#[path="native_relational_tests.rs"]
++pub(crate) mod relational_tests;
+ 
+ #[cfg(test)]
+ mod tests {
+@@ -658,6 +804,23 @@ mod tests {
+         export(&model, &meta).unwrap()
+     }
+ 
++    #[test]
++    fn a_reopen_guard_that_blocks_almost_all_the_mass_records_the_renormalized_probability() {
++        // Checkpoint 41975 on reopened card rewards: the blocked reopen holds the whole mass
++        // and the kept probabilities are below f64's range (rows were null or positive).
++        for logp in [[0.0, -790.0847, -2415.3892], [0.0, -744.20404, -1957.8293]] {
++            let behavior = Behavior::new(&logp, Some(&[true, false, false]));
++            for u in [0., 0.5, 1. - 2f64.powi(-32)] {
++                // Renormalized, the second position is certain.
++                assert_eq!(behavior.sample(u), Some(1));
++                assert!(behavior.logp(1).abs() <= 1e-6, "{}", behavior.logp(1));
++            }
++        }
++        let logp = [-0.3, -1.5, -3.];
++        let free = Behavior::new(&logp, None);
++        assert_eq!(free.logp(1), logp[1], "without the guard the policy's own probability is recorded");
++    }
++
+     #[test]
+     fn weights_without_gamma_play_the_plain_policy_when_search_is_asked_for() {
+         let mut ai = NativeAiPlay::new(weights_with(8, None)).unwrap();
+@@ -864,6 +1027,41 @@ mod tests {
+         eprintln!("complete={complete}/40 decisions={decisions} faults={faults:#?}");
+     }
+ 
++    #[test]
++    fn dread_games_start_and_finish_for_every_supported_party_size() {
++        let verifier_weights=weights(8);
++        let mut ai=NativeAiPlay::new(verifier_weights.clone()).unwrap();
++        for seats in 1..=4 {
++            let party=(0..seats).map(|i|["IRONCLAD","SILENT","DEFECT","NECROBINDER"][i]).collect::<Vec<_>>();
++            let options=json!({"party":party,"ascension":10,"dread":true}).to_string();
++            let mut end=None;
++            for seed in 400..412 {
++                let result:Value=serde_json::from_str(&ai.play_episode(seed,&options).unwrap()).unwrap();
++                if result["decision"]=="trainable" {end=Some(result);break;}
++            }
++            let end=end.unwrap_or_else(||panic!("no completed Dread game for {seats} seats"));
++            assert_eq!(end["meta"]["dread"],true);
++            assert_eq!(end["meta"]["profile"],EPISODE_PROFILE);
++            assert_eq!(end["meta"]["ascension"],10);
++            for row in end["rows"].as_str().unwrap().lines() {
++                let row:Value=serde_json::from_str(row).unwrap();
++                assert!(row["behavior_logp"].as_f64().is_some_and(f64::is_finite));
++            }
++            let mut meta=end["meta"].clone();meta["sim_commit"]=json!("a".repeat(40));
++            let text=format!("{}\n{}",json!({"schema":EPISODE_SCHEMA,"meta":meta}),end["rows"].as_str().unwrap());
++            assert!(crate::native_verify::replay(&text,&verifier_weights,&"a".repeat(40)).is_ok());
++            let mut forged=meta.clone();forged["dread"]=json!(false);
++            let text=format!("{}\n{}",json!({"schema":EPISODE_SCHEMA,"meta":forged}),end["rows"].as_str().unwrap());
++            assert!(crate::native_verify::replay(&text,&verifier_weights,&"a".repeat(40)).is_err());
++            forged=meta.clone();forged["ascension"]=json!(9);
++            let text=format!("{}\n{}",json!({"schema":EPISODE_SCHEMA,"meta":forged}),end["rows"].as_str().unwrap());
++            assert!(crate::native_verify::replay(&text,&verifier_weights,&"a".repeat(40)).is_err());
++        }
++        let standard:Value=serde_json::from_str(&ai.play_episode(400,r#"{"character":"IRONCLAD","ascension":10}"#).unwrap()).unwrap();
++        assert!(standard["meta"].get("dread").is_none());
++        assert!(ai.play_episode(400,r#"{"character":"IRONCLAD","ascension":9,"dread":true}"#).is_err());
++    }
++
+     #[test]
+     fn browser_driver_uses_the_veteran_profile() {
+         let mut ai=NativeAiPlay::new(weights(8)).unwrap();
+
+diff --git a/engine/crates/aiplay/src/native_driver.rs b/engine/crates/aiplay/src/native_driver.rs
+index b756cbd..3c91397 100644
+--- a/engine/crates/aiplay/src/native_driver.rs
++++ b/engine/crates/aiplay/src/native_driver.rs
+@@ -9,12 +9,12 @@ pub(super) struct PartyGame {
+  between:Option<sts2_sim::between::Recorder>,
+ }
+ impl PartyGame {
+- pub fn start_mode(seed:u64,characters:&[Character],ascension:u8,joint:bool,relational:bool)->Result<Self,String>{
++ pub fn start_mode(seed:u64,characters:&[Character],ascension:u8,joint:bool,relational:bool,dread:bool)->Result<Self,String>{
+   if !(1..=MAX_SEATS).contains(&characters.len()){return Err("party requires 1-4 seats".into())}
+   let mut run=if characters.len()==1{Run::Solo(RunManager::new_for_character(seed,RunOptions{
+-   ascension:ascension as i32,number_of_runs:VETERAN_NUMBER_OF_RUNS,saved_wongo_points:Some(0),..RunOptions::default()},characters[0]))}
+-  else{Run::Party(MpRun::new(&seed.to_string(),&characters.iter().enumerate().map(|(i,&character)|PlayerSpec{
+-   net_id:100+i as u64,character}).collect::<Vec<_>>(),ascension as i32)?)};
++   ascension:ascension as i32,dread,number_of_runs:VETERAN_NUMBER_OF_RUNS,saved_wongo_points:Some(0),..RunOptions::default()},characters[0]))}
++  else{Run::Party(MpRun::new_with_mode(&seed.to_string(),&characters.iter().enumerate().map(|(i,&character)|PlayerSpec{
++   net_id:100+i as u64,character}).collect::<Vec<_>>(),ascension as i32,dread)?)};
+   if !joint {if let Run::Party(g)=&mut run {g.enable_legacy_replay_adapter();}}
+   let mut game=Self{run,encoder:sts2_policy::native::encoder_for_policy(relational),obs:Box::new(NativeObsV1::new()),joint,relational,team_active:false,team:None,between:None,
+    decision:DecisionId{episode:seed,generation:0,actor:0},seats:characters.len()};
+
+diff --git a/engine/crates/aiplay/src/native_verify.rs b/engine/crates/aiplay/src/native_verify.rs
+index 8690326..929642e 100644
+--- a/engine/crates/aiplay/src/native_verify.rs
++++ b/engine/crates/aiplay/src/native_verify.rs
+@@ -26,6 +26,8 @@ pub struct Meta {
+     #[serde(default)]
+     pub profile: String,
+     #[serde(default)]
++    pub dread: bool,
++    #[serde(default)]
+     pub characters: Vec<String>,
+     pub party_size: u8, pub game_version: String, pub game_dll_sha256: String,
+     pub vanilla_fingerprint: String, pub active_mods: Vec<String>, pub checkpoint_id: String,
+@@ -54,6 +56,7 @@ pub fn replay(text: &str, weights: &[u8], sim_commit: &str) -> Result<Verified,
+         || m.game_version != policy.game_version || m.game_dll_sha256 != crate::GAME_DLL_SHA256
+         || m.vanilla_fingerprint != crate::VANILLA_FINGERPRINT || !m.active_mods.is_empty()
+         || m.decision != "trainable" || !(1..=4).contains(&m.party_size) || m.ascension > 10
++        || (m.dread && m.ascension != 10)
+         || m.sim_commit != sim_commit || sim_commit.len() != 40
+         || !sim_commit.bytes().all(|b|b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) {
+         return Err("untrusted native episode identity".into());
+@@ -62,6 +65,6 @@ pub fn replay(text: &str, weights: &[u8], sim_commit: &str) -> Result<Verified,
+     if rows.is_empty() || rows.len() > MAX_DECISIONS { return Err("episode decision count".into()); }
+     let party=if m.characters.is_empty() && m.party_size==1{vec![m.character.clone()]}else{m.characters.clone()};
+     if party.len()!=m.party_size as usize || party.first()!=Some(&m.character){return Err("party identity mismatch".into())}
+-    let inputs = verify_rows(weights, seed, &party, m.ascension, &rows)?;
++    let inputs = verify_rows(weights, seed, &party, m.ascension, m.dread, &rows)?;
+     Ok(Verified { meta: m, rows, inputs })
+ }
+
+diff --git a/engine/crates/native_obs/src/replay.rs b/engine/crates/native_obs/src/replay.rs
+index 0d6a404..d93367a 100644
+--- a/engine/crates/native_obs/src/replay.rs
++++ b/engine/crates/native_obs/src/replay.rs
+@@ -535,6 +535,9 @@ impl RealSource<'_> {
+                         if let Some(action)=g.native_event_action(view.rows.integers[r][0] as usize) {
+                             option["option_id"]=json!(action.option_id);
+                             if let Some(id)=action.event_option_id {
++                                if let sts2_sim::run::EventParameter::ConveyorDish(dish)=id.parameter {
++                                    option["dish"]=json!(format!("{dish:?}"));
++                                }
+                                 public_state::event_offer(g.native_event_offer(id),g.native_event_offer_detail(id),&mut option);
+                             }
+                         }

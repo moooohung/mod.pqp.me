@@ -1,0 +1,41 @@
+<!--title:길 안내 · 모드-->
+<main id="main">
+  <h1 class="sr" data-t="navi">길 안내</h1>
+  <section class="world navi" data-turn="right">
+    <canvas aria-hidden="true"></canvas>
+    <div class="turn" aria-hidden="true">
+      <div class="now"><svg viewBox="0 0 48 48"><path class="r" d="M12 43V24a7 7 0 0 1 7-7h16M27 7l10 10-10 10"/><path class="l" d="M36 43V24a7 7 0 0 0-7-7H13M21 7 11 17l10 10"/><path class="g" d="M24 43V8M13 18 24 7l11 11"/><path class="e" d="M24 43c-9-11-14-16-14-23a14 14 0 0 1 28 0c0 7-5 12-14 23z"/><path class="x" d="M36 24a13 13 0 1 1-4-9M34 5v11H23"/></svg><b><span class="m">780</span><small>m</small></b></div>
+      <div class="onto"><span class="road">나비로</span><svg class="then" viewBox="0 0 48 48"><path class="r" d="M12 43V24a7 7 0 0 1 7-7h16M27 7l10 10-10 10"/><path class="l" d="M36 43V24a7 7 0 0 0-7-7H13M21 7 11 17l10 10"/><path class="e" d="M24 43c-9-11-14-16-14-23a14 14 0 0 1 28 0c0 7-5 12-14 23z"/></svg></div>
+    </div>
+    <div class="map" aria-hidden="true">
+      <svg viewBox="-110 -1500 1400 1610"><g class="streets"></g><path class="done"/><path class="left"/><circle class="goal" r="44"/><path class="me" d="M0 -78 52 58 0 30-52 58z"/></svg>
+    </div>
+    <div class="talk">
+      <button class="voice" type="button" aria-label="소리" data-ta="sound"></button>
+      <p role="status" aria-live="polite"></p>
+    </div>
+    <div class="speed"><div class="limit">60</div><b><span class="kmh">0</span><small>km/h</small></b></div>
+    <div class="acts">
+      <button class="tool" data-act="auto" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.500"/><path d="M3.500 10.500 9.600 11.500M20.500 10.500l-6.100 1M12 14.500V21"/></svg><span data-t="auto">자동 주행</span></button>
+      <button class="tool" data-act="again" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M17.500 2.500v4.700h-4.700"/></svg><span data-t="restart">처음부터</span></button>
+      <button class="tool" data-act="voice" type="button" aria-expanded="false" aria-controls="voicebox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6.500v11M12 3.500v17M16 7.500v9M20 10v4"/></svg><span data-t="voice">음성</span></button>
+    </div>
+    <div class="voicebox" id="voicebox" role="dialog" aria-label="음성" data-ta="voice" hidden>
+      <button class="x" type="button" aria-label="닫기" data-ta="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <h2 data-t="voice">음성</h2>
+      <label class="pick"><input type="radio" name="voice" value="own" checked><i></i><b data-t="voiceOwn">기본 음성</b></label>
+      <div class="mine" hidden><label class="pick"><input type="radio" name="voice" value="mine"><i></i><b></b><small></small></label><button class="drop" type="button" data-t="voiceRemove">빼기</button></div>
+      <p class="bad" role="alert" data-t="voiceBad" hidden>읽을 수 없는 파일입니다.</p>
+      <label class="go"><span><em data-t="voiceOpen">내 음성 열기</em><small>.dlc</small></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M6.500 9.500 12 4l5.500 5.500M4 20h16"/></svg></i><input class="sr" type="file" accept=".dlc"></label>
+      <p class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7.500a4 4 0 0 1 8 0V11"/></svg><span data-t="voiceLocal">이 브라우저 안에서만 읽습니다.</span></p>
+    </div>
+    <div class="drive">
+      <button data-k="left" type="button" aria-label="왼쪽" data-ta="steerL"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+      <button data-k="right" type="button" aria-label="오른쪽" data-ta="steerR"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+      <button data-k="down" class="brake" type="button" aria-label="감속" data-ta="brake"><i></i></button>
+      <button data-k="up" class="gas" type="button" aria-label="가속" data-ta="gas"><i></i></button>
+    </div>
+    <p class="hint" data-t="naviHint">← → 조향 · ↑ 가속 · ↓ 감속</p>
+  </section>
+  <!--who:navi-->
+</main>

@@ -1,0 +1,27 @@
+{
+  "name": "mod-pqp-me",
+  "private": true,
+  "version": "0.1.0",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/prepare.mjs",
+    "build": "tsc --noEmit && vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "@ibm/plex-sans-kr": "1.1.0",
+    "@types/node": "26.6.12",
+    "fontverter": "2.1.0",
+    "subset-font": "2.10.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}

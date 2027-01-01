@@ -1,0 +1,13 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "mod-pqp-me",
+	"compatibility_date": "2026-12-31",
+	// Static files only, no Worker script. Headers are in public/_headers.
+	"assets": {
+		"directory": "./dist/",
+		"html_handling": "auto-trailing-slash"
+	},
+	"routes": [{ "pattern": "mod.pqp.me", "custom_domain": true }],
+	"workers_dev": false,
+	"preview_urls": false
+}

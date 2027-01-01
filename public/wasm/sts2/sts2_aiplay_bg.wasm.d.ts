@@ -1,0 +1,34 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_nativeaiplay_free: (a: number, b: number) => void;
+export const __wbg_replaysession_free: (a: number, b: number) => void;
+export const buildInfo: () => [number, number];
+export const humanReplay: (a: number, b: number) => [number, number];
+export const nativeaiplay_advance: (a: number, b: number) => [number, number, number, number];
+export const nativeaiplay_chooseSlot: (a: number, b: number) => [number, number, number, number];
+export const nativeaiplay_currentState: (a: number) => [number, number, number, number];
+export const nativeaiplay_finish: (a: number) => [number, number, number, number];
+export const nativeaiplay_inputSnapshot: (a: number) => [number, number, number, number];
+export const nativeaiplay_meta: (a: number) => [number, number];
+export const nativeaiplay_new: (a: number, b: number) => [number, number, number];
+export const nativeaiplay_playEpisode: (a: number, b: bigint, c: number, d: number) => [number, number, number, number];
+export const nativeaiplay_policyOutput: (a: number) => [number, number, number, number];
+export const nativeaiplay_sampleParty: (a: number, b: bigint) => [number, number, number, number];
+export const nativeaiplay_start: (a: number, b: bigint, c: number, d: number) => [number, number, number, number];
+export const parity_probe: (a: bigint, b: number) => [number, number];
+export const replaysession_advance: (a: number, b: number, c: number, d: number) => number;
+export const replaysession_done: (a: number) => number;
+export const replaysession_fault: (a: number) => [number, number];
+export const replaysession_legal_actions: (a: number) => [number, number];
+export const replaysession_new: (a: bigint) => number;
+export const replaysession_observation: (a: number) => [number, number];
+export const replaysession_reward: (a: number) => number;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_start: () => void;

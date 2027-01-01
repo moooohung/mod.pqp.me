@@ -1,0 +1,10 @@
+node_modules
+dist
+target
+*.local
+src/generated
+public/assets/fonts/*.woff2
+wasm/sts2/source
+.wrangler
+.dev.vars*
+*.log

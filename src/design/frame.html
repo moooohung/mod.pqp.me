@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="theme-color" content="#f3f1ea">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>{{css}}</style>
+</head>
+<body data-page="{{page}}">
+<a class="skip" href="#main" data-t="skip">본문으로</a>
+<header class="bar">
+  <a class="mark" href="/" aria-label="모드 처음 화면" data-ta="home">
+    <svg viewBox="0 0 76 34" aria-hidden="true">
+      <path data-k="cards" d="M6 4h22v13H6z"/><path data-k="arms" d="M17 17v11M1 30h32"/>
+      <path data-k="navi" d="M70 4H48v14h22"/><path data-k="navi" d="M43 30h32"/>
+    </svg>
+  </a>
+  <nav aria-label="체험" data-ta="trials">
+    <a href="/cards" data-k="cards"><span data-t="cards">카드 전투</span></a>
+    <a href="/arms" data-k="arms"><span data-t="arms">여섯 무기</span></a>
+    <a href="/navi" data-k="navi"><span data-t="navi">길 안내</span></a>
+  </nav>
+  <button class="icon" id="sound" type="button" aria-pressed="false" aria-label="소리" data-ta="sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z" class="fill"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg>
+  </button>
+  <button class="lang" type="button" aria-label="Switch to English" data-ta="other">EN</button>
+</header>
+{{body}}
+<footer class="foot">
+  <p data-t="notice">비공식 팬 작업입니다. 각 게임의 저작권은 원저작자에게 있습니다.</p>
+  <nav aria-label="사이트" data-ta="site">
+    <a href="https://pqp.me/">pqp.me</a><a href="https://pqp.me/about" data-t="about">소개</a><a href="https://pqp.me/contact" data-t="contact">문의</a><a href="https://pqp.me/terms/" data-t="terms">이용약관</a><a href="https://pqp.me/privacy/" data-t="privacy">개인정보</a><a href="https://pqp.me/licenses/" data-t="licences">라이선스</a>
+  </nav>
+</footer>
+<script>{{js}}</script>
+</body>
+</html>

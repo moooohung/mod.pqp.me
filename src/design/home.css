@@ -1,0 +1,51 @@
+
+.home { height: calc(100svh - var(--bar)); min-height: 560px; display: grid; place-items: center; overflow: hidden; }
+.word { position: relative; --a: 1.72; width: min(100vw, (100svh - var(--bar)) * var(--a)); aspect-ratio: var(--a); }
+.word canvas { position: absolute; left: 50%; top: 50%; width: 100vw; height: calc(100svh - var(--bar)); min-height: 560px; transform: translate(-50%, -50%); opacity: 0; transition: opacity .2s; cursor: grab; touch-action: pan-y; }
+.word canvas.grab { cursor: grabbing; }
+.word canvas.tap { cursor: pointer; }
+.word.live canvas { opacity: 1; }
+.word .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.word.live .poster { opacity: 0; transition: opacity .1s .2s; }
+/* name plate of each toy: what it is, for which game, try it, get it */
+.tag { position: absolute; z-index: 3; display: grid; justify-items: start; }
+.tag h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
+.tag p { font-size: 15px; line-height: 1.4; color: var(--ink-2); margin-bottom: 10px; white-space: nowrap; }
+.at-cards { left: 4.500%; top: 61.500%; }
+.at-arms { left: 34%; top: 61.500%; }
+.at-navi { left: 54.500%; top: 64%; grid-template: auto 1fr / auto auto; column-gap: 44px; }
+.at-navi .go { grid-area: 1 / 2 / 3 / 3; }
+.at-navi p { margin: 0; }
+.moons { position: absolute; z-index: 3; left: 7%; top: 82%; width: 37.500%; height: 9.500%; display: flex; justify-content: space-between; pointer-events: none; }
+.moons button { pointer-events: auto; position: relative; flex: 1; border-radius: 50%; }
+.sign { position: absolute; z-index: 2; left: 71%; top: 30%; display: flex; align-items: center; gap: 12px; height: 88px; padding: 0 20px 0 12px; border-radius: 12px; background: var(--sign); color: #fff; box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff; pointer-events: none; }
+.sign svg { width: 58px; height: 58px; fill: none; stroke: #fff; stroke-width: 7; }
+.sign.right svg { transform: scaleX(-1); }
+.sign b { font-size: 40px; line-height: 1; display: flex; align-items: baseline; min-width: 98px; }
+.sign small { font-size: 20px; margin-left: 2px; }
+.pop { position: absolute; z-index: 4; font-weight: 700; font-size: 44px; color: var(--oxblood); text-shadow: 3px 0px 0 var(--paper), -3px 0px 0 var(--paper), 0px 3px 0 var(--paper), 0px -3px 0 var(--paper), 2.0999999999999996px 2.0999999999999996px 0 var(--paper), -2.0999999999999996px 2.0999999999999996px 0 var(--paper), 2.0999999999999996px -2.0999999999999996px 0 var(--paper), -2.0999999999999996px -2.0999999999999996px 0 var(--paper); pointer-events: none; animation: pop .8s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes pop { 0% { transform: translate(-50%, 0) scale(.4); } 30% { transform: translate(-50%, -60%) scale(1.15); } 100% { transform: translate(-50%, -110%); opacity: 0; } }
+@media (max-width: 1340px) and (min-width: 721px), (max-height: 838px) and (min-width: 721px) {
+  .at-cards, .at-arms { top: 60.500%; }
+  .tag h2 { font-size: 17px; line-height: 1.15; } .tag p { font-size: 12px; margin-bottom: 4px; }
+  .tag .go { height: 36px; font-size: 14px; } .tag .go > span { padding: 0 10px; } .tag .go > i { width: 34px; } .tag .links a { min-height: 30px; font-size: 13px; text-underline-offset: 4px; }
+  .sign { height: 64px; } .sign svg { width: 40px; height: 40px; } .sign b { font-size: 28px; min-width: 72px; }
+}
+@media (max-width: 930px) and (min-width: 721px) { .at-cards p, .at-arms p { display: none; } .tag h2 { font-size: 14px; } .sign { height: 54px; } .sign svg { width: 34px; height: 34px; } }
+@media (max-width: 720px) {
+  .home { height: auto; }
+  .word { --a: .405; width: 100%; }
+  .word canvas { width: 100%; height: 100%; }
+  .tag h2 { font-size: 17px; } .tag p { font-size: 13px; margin-bottom: 8px; }
+  .tag .go { height: 44px; font-size: 15px; } .tag .go > span { padding: 0 11px; } .tag .go > i { width: 38px; }
+  .at-cards { left: 3.600%; top: 27.600%; }
+  .at-arms { left: 57.500%; top: 27.600%; }
+  .at-navi { left: 3.600%; right: 3.600%; top: 80.500%; justify-content: space-between; column-gap: 12px; } .at-navi p { white-space: normal; }
+  .moons { left: 7%; top: 41.400%; width: 86%; height: 5.500%; }
+  .sign { left: 42%; top: 61.200%; height: 58px; padding: 0 14px 0 8px; border-radius: 9px; gap: 8px; } .sign svg { width: 38px; height: 38px; } .sign b { font-size: 27px; min-width: 66px; } .sign small { font-size: 15px; }
+  .pop { font-size: 34px; }
+}
+@media (max-width: 380px) {
+  .tag h2 { font-size: 15.5px; } .tag p { font-size: 12px; margin-bottom: 5px; } .tag .go { height: 40px; font-size: 14px; } .tag .go > span { padding: 0 9px; } .tag .go > i { width: 34px; } .tag .links { gap: 0 14px; } .tag .links a { min-height: 38px; font-size: 14px; }
+}
+@media (max-width: 340px) { .tag h2 { font-size: 14px; } .tag .go { height: 36px; } .tag .links a { min-height: 34px; font-size: 13px; } }

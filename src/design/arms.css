@@ -1,0 +1,61 @@
+
+.arena { --cover: var(--night-1); --cover-ink: var(--moon); background: radial-gradient(120% 90% at 50% 8%, #2b6158, #12342e 45%, #07110f 90%); color: var(--moon); }
+.arena > canvas { touch-action: pan-y; }
+.name { position: absolute; left: 30px; top: 18px; font-weight: 700; font-size: clamp(64px, 9vw, 132px); line-height: 1; letter-spacing: -.02em; pointer-events: none; }
+/* the longest English name stays clear of the moon, which has the same colour */
+[lang="en"] .name { font-size: clamp(44px, 5.2vw, 80px); }
+.name.in { animation: name .35s cubic-bezier(.2, .9, .3, 1); }
+@keyframes name { from { transform: translateX(-24px); opacity: 0; } }
+
+.rack { position: absolute; z-index: 5; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; gap: 8px; }
+.rack button { position: relative; width: 92px; height: 92px; border-radius: 50%; background: #07110fd9; display: grid; place-items: center; transition: transform .16s, background .16s; }
+.rack button::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid #cfeee24d; }
+.rack span { width: 96px; height: 96px; margin: -2px; background: url(/assets/arms.webp) calc(var(--i) * 20%) 50% / 600% 100%; transition: transform .16s; }
+.rack button:hover { background: #17433c; } .rack button:hover span { transform: scale(1.12) rotate(-4deg); }
+.rack [aria-checked="true"] { background: var(--moon); transform: translateY(-10px); }
+.rack [aria-checked="true"]::before { border: 5px solid var(--signal-hot); inset: -4px; }
+.rack [aria-checked="true"] span { transform: scale(1.18); }
+
+.moves { position: absolute; z-index: 5; right: 26px; bottom: 34px; display: flex; gap: 10px; }
+.moves button { position: relative; display: grid; justify-items: center; gap: 2px; width: 72px; touch-action: none; font-weight: 700; font-size: 15px; }
+.moves svg { width: 68px; height: 68px; padding: 15px; border-radius: 50%; background: #07110fd9; box-shadow: inset 0 0 0 3px #cfeee24d; fill: var(--moon); transition: transform .08s; }
+.moves button:hover svg { background: #17433c; }
+.moves .held svg, .moves .lit svg { background: var(--signal-hot); fill: #fff; transform: scale(.92); }
+.moves kbd { font: 700 12px/1 var(--sans); padding: 4px 7px; border-radius: 4px; background: #cfeee21f; color: var(--moon); }
+.stick { display: none; }
+.arena .hint { left: 30px; bottom: 34px; transform: none; font-weight: 700; font-size: 15px; }
+.arena.moved .hint { opacity: 0; }
+
+.dmg { position: absolute; z-index: 4; left: 0; top: 0; font-weight: 700; font-size: 34px; line-height: 1; color: #fff; text-shadow: 3px 0 0 #07110f, -3px 0 0 #07110f, 0 3px 0 #07110f, 0 -3px 0 #07110f, 2px 2px 0 #07110f, -2px 2px 0 #07110f, 2px -2px 0 #07110f, -2px -2px 0 #07110f; pointer-events: none; }
+.dmg b { display: block; animation: dmg .75s both; }
+.dmg.big { font-size: 48px; color: #ffb27d; }
+@keyframes dmg { 0% { transform: translate(-50%, -30%) scale(.5); } 20% { transform: translate(-50%, -90%) scale(1.2); } 100% { transform: translate(-50%, -190%); opacity: 0; } }
+
+@media (max-width: 1340px) and (min-width: 721px) { .rack { left: 24px; transform: none; bottom: 130px; } }
+/* room beside the moves: lower, clear of the fighter's feet */
+@media (max-width: 1340px) and (min-width: 1000px) { .rack { bottom: 72px; } }
+@media (hover: none), (max-width: 720px) {
+  .moves kbd, .arena .hint { display: none; }
+  .stick { display: block; position: absolute; z-index: 5; left: 16px; bottom: 24px; width: 128px; height: 128px; border-radius: 50%; background: #07110f99; box-shadow: inset 0 0 0 3px #cfeee24d; touch-action: none; }
+  .stick i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: var(--moon); }
+}
+@media (max-width: 720px) {
+  .name { left: 0; right: 0; top: 27%; text-align: center; font-size: 60px; } [lang="en"] .name { font-size: 50px; }
+  .rack { left: 8px; right: 8px; top: 10px; bottom: auto; transform: none; gap: 4px; justify-content: space-between; }
+  .rack button { flex: 1; width: auto; height: auto; max-width: 60px; aspect-ratio: 1; } .rack span { width: 100%; height: 100%; margin: 0; }
+  .rack [aria-checked="true"] { transform: none; } .rack [aria-checked="true"]::before { border-width: 4px; inset: -3px; }
+  .moves { right: 10px; bottom: 18px; width: 188px; height: 176px; }
+  .moves button { position: absolute; width: auto; font-size: 13px; }
+  .moves span { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); white-space: nowrap; color: var(--moon); pointer-events: none; }
+  .moves svg { width: 66px; height: 66px; padding: 11px 16px 21px; }
+  .moves [data-do="attack"] { right: 0; bottom: 0; } .moves [data-do="attack"] svg { width: 88px; height: 88px; padding: 15px 21px 27px; background: var(--signal); fill: #fff; box-shadow: none; } .moves [data-do="attack"] span { bottom: 13px; color: #fff; }
+  .moves [data-do="special"] { right: 96px; bottom: 0; } .moves [data-do="cast"] { right: 82px; bottom: 74px; } .moves [data-do="dash"] { right: 4px; bottom: 96px; }
+  .dmg { font-size: 27px; } .dmg.big { font-size: 38px; }
+}
+@media (max-height: 500px) and (min-width: 600px) {
+  .arena { min-height: 320px; }
+  .name, [lang="en"] .name { font-size: 40px; left: 18px; right: auto; top: 12px; }
+  .rack { left: 50%; right: auto; top: 8px; bottom: auto; transform: translateX(-50%); gap: 5px; } .rack button { width: 50px; height: 50px; } .rack span { width: 50px; height: 50px; margin: 0; } .rack [aria-checked="true"] { transform: none; } .rack [aria-checked="true"]::before { border-width: 4px; inset: -3px; }
+  .moves { right: 12px; bottom: 12px; } .moves button { width: 62px; font-size: 13px; } .moves svg { width: 58px; height: 58px; padding: 13px; }
+  .stick { left: 16px; bottom: 14px; width: 112px; height: 112px; }
+}

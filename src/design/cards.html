@@ -1,0 +1,27 @@
+<!--title:카드 전투 · 모드-->
+<main id="main">
+  <h1 class="sr" data-t="cards">카드 전투</h1>
+  <section class="world fight">
+    <div class="print"></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="foes"></div>
+    <div class="potions" role="group" aria-label="포션" data-ta="potions"></div>
+    <div class="scene" hidden></div>
+    <div class="me">
+      <button class="face" type="button" aria-haspopup="dialog"></button>
+      <div class="hp"><b></b><i><u></u></i></div>
+      <div class="block"></div>
+      <div class="energy" aria-label="에너지" data-ta="energy"></div>
+    </div>
+    <div class="hand" role="group" aria-label="손패" data-ta="hand"></div>
+    <div class="peek" aria-hidden="true" hidden></div>
+    <div class="acts">
+      <button class="ai" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.500 19 12 7 19.500z"/><path class="stop" d="M7.500 5v14M16.500 5v14"/></svg><span class="play" data-t="aiPlay">AI가 두기</span><span class="stop" data-t="stop">멈춤</span></button>
+      <button class="again" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300M17.500 2.500v4.700h-4.700"/></svg><span data-t="again">새 전투</span></button>
+    </div>
+    <div class="heroes" role="dialog" aria-modal="true" aria-label="캐릭터" data-ta="hero" hidden></div>
+    <div class="end" hidden><b></b><button class="go" type="button"><span data-t="again">새 전투</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5M17.500 3v4.500H13"/></svg></i></button></div>
+    <p class="sr" role="status" aria-live="polite"></p>
+  </section>
+  <!--who:cards-->
+</main>
