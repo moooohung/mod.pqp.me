@@ -20,11 +20,12 @@ Before dev and build, scripts/prepare.mjs cuts the page fonts (public/assets/fon
 ## Deploy
 
 ```powershell
-npx wrangler login   # once
-npm run deploy       # npm run build, then wrangler deploy
+$env:MOD_SITE_SSH = '<user>@<server>'
+$env:MOD_SITE_KEY = '<key file>'        # when it is not one of ssh's own
+npm run deploy                          # npm run build, then scripts/deploy.mjs
 ```
 
-wrangler.jsonc serves dist/ as Cloudflare Workers static assets on the custom domain mod.pqp.me, with no Worker script and no workers.dev address. /cards, /navi and /arms are the addresses; the .html ones redirect to them, and unknown paths answer 404. public/_headers sets the response headers: files under /hashed/ carry a content hash in their name and are cached for a year, everything else is revalidated.
+mod.pqp.me is served by Caddy on the same server as the other pqp.me sites, behind Cloudflare, so its visits are in the same access logs. scripts/deploy.mjs sends dist/ to /srv/pqp/mod and keeps the folder before it as /srv/pqp/mod.previous; to go back, swap the two names. deploy/mod.pqp.me.caddy is the site's block in the server's configuration and sets the response headers: files under /hashed/ carry a content hash in their name and are cached for a year, everything else is revalidated. /cards, /navi and /arms are the addresses; the .html ones redirect to them, and unknown paths answer 404.
 
 ## Rebuilding the WASM and Data
 
@@ -75,7 +76,7 @@ The trial plays public/voices/pqpnavi-ko/`<phrase_id>`.mp3: 36 phrases (their wo
 
 ## Content Security Policy (CSP)
 
-The policy is in public/_headers. It allows Cloudflare's analytics beacon (`https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`), injected by the zone settings. No other outside requests are made. If you switch STS2 policy loading to a remote endpoint (such as sts.pqp.me), add that origin to connect-src and ensure CORS allows GET.
+The policy is in deploy/mod.pqp.me.caddy. It allows Cloudflare's analytics beacon (`https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`), injected by the zone settings. No other outside requests are made. If you switch STS2 policy loading to a remote endpoint (such as sts.pqp.me), add that origin to connect-src and ensure CORS allows GET.
 
 ## Licences and Source Links
 

@@ -29,7 +29,7 @@ export default defineConfig({
   build: {
     target: 'es2023',
     outDir: 'dist',
-    // Only content-hashed files go here: public/_headers caches this folder for a year.
+    // Only content-hashed files go here: deploy/mod.pqp.me.caddy has this folder cached for a year.
     assetsDir: 'hashed',
     emptyOutDir: true,
     rollupOptions: { input: { index: page('index'), cards: page('cards'), navi: page('navi'), arms: page('arms') } },
