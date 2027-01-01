@@ -9,7 +9,7 @@
     "dev": "vite",
     "prebuild": "node scripts/prepare.mjs",
     "build": "tsc --noEmit && vite build",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && node scripts/deploy.mjs",
     "preview": "vite preview --port 4173 --strictPort"
   },
   "devDependencies": {
@@ -18,8 +18,7 @@
     "fontverter": "2.1.0",
     "subset-font": "2.10.0",
     "typescript": "7.1.2",
-    "vite": "8.4.6",
-    "wrangler": "4.177.0"
+    "vite": "8.4.6"
   },
   "dependencies": {
     "three": "0.188.0"
