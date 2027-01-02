@@ -186,7 +186,9 @@ impl PqpNaviGuide {
         let mut ids: Vec<u16> = raw_book.keys().copied().collect();
         ids.sort_unstable();
         let book_json: HashMap<String, u32> = raw_book.iter().map(|(k, v)| (k.to_string(), *v)).collect();
-        let summary = DlcSummaryDto { phrase_count: raw_book.len(), book: book_json, ids };
+        // The book also lists the base id of every take and chime, which need not be in the file.
+        let phrase_count = raw_book.keys().filter(|&&id| archive.mp3(id).is_some()).count();
+        let summary = DlcSummaryDto { phrase_count, book: book_json, ids };
         self.guide = Guide::new(raw_book, Limits::from_kmh(self.city_kmh, self.highway_kmh));
         self.custom_archive = Some(archive);
         serde_json::to_string(&summary).map_err(|e| e.to_string())
